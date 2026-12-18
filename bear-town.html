@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>飲料店大作戰｜小熊鎮</title>
+<meta name="claude:search" content="給 10–12 歲孩子的水彩繪本風理財教學遊戲。玩家扮演小熊店長，用方向鍵在小鎮走路，進貨、定價、經營飲料店，並在帳本中學習成本、利潤、浪費、儲蓄與需要和想要。類似模擬經營小遊戲。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf5e9;--card:#fffdf8;--ink:#5a4636;--sub:#8a7664;--line:#e3d8c4;--green:#5f7d5a;--sage:#e1ecd8;--peach:#f8e5d3;--rose:#b5685a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a231c;--card:#352d24;--ink:#f1e6d3;--sub:#c2b199;--line:#4b4033;--green:#9cc294;--sage:#38442f;--peach:#4a3629;--rose:#e29a8a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a231c;--card:#352d24;--ink:#f1e6d3;--sub:#c2b199;--line:#4b4033;--green:#9cc294;--sage:#38442f;--peach:#4a3629;--rose:#e29a8a;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg) radial-gradient(var(--line) 1px,transparent 1px) 0 0/16px 16px;color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif;padding:16px}
+h1{font:600 clamp(22px,4vw,34px) "Noto Serif TC",serif;margin:0}h1 i{color:var(--rose);font-style:normal}
+h2{font:600 20px "Noto Serif TC",serif;margin:0 0 8px}h3{margin:0 0 8px;font-size:15px}
+header{display:flex;justify-content:space-between;align-items:center;max-width:1000px;margin:0 auto 12px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 12px;font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;max-width:1000px;margin:0 auto}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+#stage{padding:0;overflow:hidden}.bar{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px dashed var(--line);font-size:14px;flex-wrap:wrap}
+canvas{display:block;width:100%;height:auto;background:#dfe8c4}
+#pad{display:flex;gap:8px;justify-content:center;padding:10px;border-top:1px dashed var(--line);flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:not-allowed}.pri{background:var(--green);color:#fff;border-color:var(--green)}
+:root[data-theme="dark"] .pri{color:#23301f}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pri{color:#23301f}}
+.big{font:600 34px "Noto Serif TC",serif}.row{display:flex;justify-content:space-between;padding:3px 0}.tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-size:17px}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;width:0;background:var(--rose);transition:width .4s}
+.dream{background:var(--peach)}.tip{background:var(--sage)}small{display:block;color:var(--sub);font-size:12.5px}
+#modal{position:fixed;inset:0;background:rgba(60,45,30,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}#modal[hidden]{display:none}
+#box{background:var(--card);border-radius:24px;padding:22px;max-width:440px;width:100%;max-height:90vh;overflow:auto}#box button{margin:8px 6px 0 0}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}.ctl{display:flex;gap:6px;align-items:center}.ctl button{margin:0!important;padding:4px 12px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 16px;border-radius:16px;max-width:90vw;z-index:9;display:none}
+:root[data-theme="dark"] #toast{color:#23301f}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #toast{color:#23301f}}
+</style></head><body>
+<header><h1>嗨，小店長 <i>✳</i></h1><span class="pill">小熊鎮 v0.2</span></header>
+<main><section class="card" id="stage"><div class="bar"><b id="day"></b><span id="clock"></span><span id="hint" style="color:var(--sub)"></span></div>
+<canvas id="cv" width="648" height="432"></canvas>
+<div id="pad"><button data-d="l">◀</button><button data-d="u">▲</button><button data-d="d">▼</button><button data-d="r">▶</button><button id="ib" class="pri">互動</button><button id="mb">🗺️ 小鎮</button></div></section>
+<aside><div class="card"><h3>我的小錢包</h3><div class="big"><span id="coins">0</span> 枚</div></div>
+<div class="card dream"><h3>夢想儲蓄</h3><div class="row"><span>已存</span><b><span id="dream">0</span> 枚</b></div><div class="meter"><i id="bar"></i></div><small>目標 100 枚</small></div>
+<div class="card" id="stock"></div><div class="card tip" id="tip"></div></aside></main>
+<div id="modal" hidden><div id="box"></div></div><div id="toast"></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),T=36,W=28,H=18,VW=648,VH=432,sk=(x,y)=>x+','+y;
+const D={tea:{n:'珍珠奶茶',e:'🧋',c:4},lemon:{n:'檸檬綠茶',e:'🍋',c:3}};
+const K={cost:['成本','進貨花的錢叫成本。每杯的售價減掉成本，才是真正賺到的錢。'],price:['定價','價格太高客人會嫌貴不買，太低又賺得少，要找到剛剛好的價格。'],waste:['浪費','進貨太多、賣不完的飲料會壞掉，花掉的成本就拿不回來了。'],miss:['錯過的機會','進貨太少會缺貨，沒買到的客人也是少賺的錢。要估估看今天會來多少人。'],want:['需要和想要','店裡的原料是需要，限量玩偶是想要。先顧好需要，再想想要。'],save:['儲蓄和利息','把錢存進小銀行，每天結束都會多一點利息，錢就慢慢長大了。'],emerg:['緊急預備金','突然的意外要花錢時，手邊有留一些錢，就不會慌張。']};
+const B=[{id:'shop',n:'我的飲料店',i:'🧋',x:2,dx:4,col:'#e8a9a0'},{id:'mkt',n:'批發市場',i:'🧺',x:8,dx:10,col:'#a9c79a'},{id:'bank',n:'小銀行',i:'🐷',x:14,dx:16,col:'#9fbfd6'},{id:'toy',n:'玩具店',i:'🧸',x:20,dx:22,col:'#e8cd7c'}];
+B.forEach(b=>{b.y=2;b.w=4;b.h=3;b.dy=5});
+const pond={x:14,y:12,w:6,h:3},trees=[[1,10],[26,2],[26,13],[3,13],[8,15],[22,12],[12,16],[25,9]],solid=new Set();
+B.forEach(b=>{for(let i=0;i<b.w;i++)for(let j=0;j<b.h;j++)solid.add(sk(b.x+i,b.y+j))});
+for(let i=0;i<pond.w;i++)for(let j=0;j<pond.h;j++)solid.add(sk(pond.x+i,pond.y+j));trees.forEach(t=>solid.add(sk(...t)));
+let S,C,P,cur=null,tv=false,held={},sd=7;
+const R=()=>(sd=sd*16807%2147483647)/2147483647;
+function init(){S={day:1,coins:60,dream:0,stock:{tea:0,lemon:0},price:{tea:8,lemon:6},min:540,open:false,nc:1500,rg:0,ev:0,fridge:0,cards:{},today:[],l:{rev:0,buy:0,sold:{tea:0,lemon:0},miss:0,rej:0,fix:0}};C=[];P={x:10,y:7,tx:10,ty:7,t:1,dir:'d',w:0}}init();
+// ---- watercolor map ----
+const M=document.createElement('canvas');M.width=W*T;M.height=H*T;const m=M.getContext('2d');
+function blob(c,x,y,r,col,a){c.globalAlpha=a;c.fillStyle=col;c.beginPath();for(let i=0;i<8;i++){const t=i/8*6.283,q=r*(.75+R()*.5);c.lineTo(x+Math.cos(t)*q,y+Math.sin(t)*q)}c.closePath();c.fill();c.globalAlpha=1}
+function drawB(b){const x=b.x*T,y=b.y*T,w=b.w*T,h=b.h*T;m.fillStyle='#f7edd8';m.strokeStyle='#b49a78';m.lineWidth=2;m.beginPath();m.roundRect(x+4,y+10,w-8,h-10,8);m.fill();m.stroke();
+for(let i=0;i<10;i++)blob(m,x+R()*w,y+h*.5+R()*h*.5,14,'#e3d3b0',.3);
+m.fillStyle='#9a7a55';m.beginPath();m.roundRect(b.dx*T+6,y+h-30,T-12,30,[8,8,0,0]);m.fill();
+const n=b.w*2,s=w/n;for(let i=0;i<n;i++){m.fillStyle=i%2?'#fbf3e4':b.col;m.beginPath();m.moveTo(x+i*s,y+4);m.lineTo(x+(i+1)*s,y+4);m.lineTo(x+(i+1)*s,y+34);m.arc(x+(i+.5)*s,y+34,s/2,0,Math.PI);m.closePath();m.fill()}
+m.fillStyle='#fffdf8';m.beginPath();m.roundRect(x+w/2-52,y+50,104,24,12);m.fill();m.stroke();m.fillStyle='#5a4636';m.font='bold 13px "Noto Sans TC",sans-serif';m.textAlign='center';m.fillText(b.i+' '+b.n,x+w/2,y+67)}
+(function(){m.fillStyle='#dfe8c4';m.fillRect(0,0,M.width,M.height);
+for(let i=0;i<420;i++)blob(m,R()*M.width,R()*M.height,14+R()*26,['#c9dba8','#e6ecc9','#d3e0b4','#eadfb8'][i%4],.3);
+for(let i=0;i<150;i++){const x=R()*M.width,y=R()*M.height;blob(m,x,y,4,['#fff','#f5c6c0','#f7e08a'][i%3],.85)}
+const pt=[];for(let x=1;x<27;x++)for(let y=6;y<9;y++)pt.push([x,y]);B.forEach(b=>pt.push([b.dx,5]));
+pt.forEach(([x,y])=>{blob(m,(x+.5)*T,(y+.5)*T,T*.75,'#ecdfc3',.95);blob(m,(x+.5)*T,(y+.5)*T,T*.5,'#e2d2b0',.5)});
+for(let i=0;i<8;i++)blob(m,(pond.x+pond.w/2)*T+(R()-.5)*pond.w*T*.6,(pond.y+pond.h/2)*T+(R()-.5)*pond.h*T*.6,T*1.3,i%2?'#a8cfd8':'#bddbe0',.9);
+m.strokeStyle='#8fb8a0';m.lineWidth=3;m.beginPath();m.roundRect(pond.x*T+4,pond.y*T+4,pond.w*T-8,pond.h*T-8,30);m.stroke();
+B.forEach(drawB);
+trees.forEach(([x,y])=>{m.fillStyle='#9a7a55';m.fillRect((x+.4)*T,(y+.5)*T,T*.2,T*.6);blob(m,(x+.5)*T,(y+.1)*T,T*.7,'#8fb27f',.95);blob(m,(x+.3)*T,(y+.3)*T,T*.5,'#a7c690',.9);blob(m,(x+.7)*T,(y+.3)*T,T*.45,'#7da36e',.8)});
+for(let i=0;i<3000;i++){m.fillStyle='rgba(120,90,50,.05)';m.fillRect(R()*M.width,R()*M.height,2,2)}})();
+// ---- modal / hud ----
+function show(f){cur=f;$('box').innerHTML=f();$('modal').hidden=false}
+function refresh(){if(cur)$('box').innerHTML=cur();hud()}
+function closeM(){cur=null;$('modal').hidden=true;hud()}
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',4500)}
+function learn(k){if(S.cards[k])return;S.cards[k]=1;S.today.push(K[k][0]);toast('📒 學習手帳＋1：'+K[k][0]+'。'+K[k][1])}
+function hud(){$('coins').textContent=S.coins;$('dream').textContent=S.dream;$('bar').style.width=Math.min(100,S.dream)+'%';
+const h=Math.floor(S.min/60),mi=Math.floor(S.min%60);$('day').textContent='第 '+S.day+' 天';$('clock').textContent=(S.open?'☀️ 營業中 ':'🌅 備貨中 ')+h+':'+String(mi).padStart(2,'0');
+$('stock').innerHTML='<h3>店裡的存貨</h3>'+Object.keys(D).map(k=>`<div class="row"><span>${D[k].e} ${D[k].n}</span><b>${S.stock[k]} 杯</b></div>`).join('');
+$('tip').textContent=S.open?'營業中：可以隨時補貨、調整價格。賣不完的飲料，晚上就會壞掉喔！':'先去批發市場進貨，再回到店裡定價、開始營業。'}
+// ---- places ----
+const mShop=()=>show(()=>'<h2>🧋 我的飲料店</h2>'+Object.keys(D).map(k=>{const p=S.price[k],c=D[k].c;return `<div class="item"><div>${D[k].e} <b>${D[k].n}</b><small>成本 $${c} · 存貨 ${S.stock[k]} 杯 · 每杯賺 $${p-c}</small></div><div class="ctl"><button onclick="pr('${k}',-1)">−</button><b>$${p}</b><button onclick="pr('${k}',1)">＋</button></div></div>`}).join('')+(S.open?'<p>營業中，客人正在路上～</p><button class="pri" onclick="closeM()">回到小鎮</button>':'<p>想想看：價格訂多少，客人願意買？</p><button class="pri" onclick="openShop()">開始營業</button><button onclick="closeM()">再逛逛</button>'));
+function pr(k,d){S.price[k]=Math.max(1,Math.min(20,S.price[k]+d));learn('price');refresh()}
+function openShop(){if(!S.stock.tea&&!S.stock.lemon){toast('店裡還沒有飲料，先去批發市場進貨吧！');return}S.open=true;closeM()}
+const mMkt=()=>show(()=>'<h2>🧺 批發市場</h2><p>原料一次買 5 杯的量。想想看，今天會賣幾杯？</p>'+Object.keys(D).map(k=>{const c=D[k].c*5;return `<div class="item"><div>${D[k].e} <b>${D[k].n}</b><small>每杯成本 $${D[k].c} · 店裡有 ${S.stock[k]} 杯</small></div><button ${S.coins<c?'disabled':''} onclick="buy('${k}')">買 5 杯 $${c}</button></div>`}).join('')+`<p>錢包：$${S.coins}</p><button class="pri" onclick="closeM()">離開</button>`);
+function buy(k){const c=D[k].c*5;if(S.coins<c)return;S.coins-=c;S.l.buy+=c;S.stock[k]+=5;learn('cost');refresh()}
+const mBank=()=>show(()=>`<h2>🐷 小銀行</h2><p>存進夢想基金的錢，每天結束會多 5% 利息。</p><div class="row"><span>錢包</span><b>$${S.coins}</b></div><div class="row"><span>夢想儲蓄</span><b>${S.dream} / 100</b></div>`+[10,30].map(n=>`<button ${S.coins<n?'disabled':''} onclick="dep(${n})">存 ${n} 枚</button>`).join('')+'<button class="pri" onclick="closeM()">離開</button>');
+function dep(n){if(S.coins<n)return;S.coins-=n;S.dream+=n;learn('save');if(S.dream>=100){ending();return}refresh()}
+const mToy=()=>show(()=>`<h2>🧸 玩具店</h2><p>櫃台上有一隻「限量小熊玩偶」，好可愛！要 $15。</p><small>先想一想：這是需要，還是想要？</small><button ${S.coins<15?'disabled':''} onclick="toy()">買下它</button><button class="pri" onclick="wish()">先放進願望清單</button><button onclick="closeM()">離開</button>`);
+function toy(){S.coins-=15;learn('want');closeM();toast('買了玩偶，心情很好！不過錢包變少囉。')}
+function wish(){learn('want');closeM();toast('先放進願望清單，明天再想想，還是很棒的選擇。')}
+const mFridge=()=>{learn('emerg');show(()=>`<h2>🧊 糟糕，冰箱壞了！</h2><p>飲料開始變溫了。現在修理要 $10，不修的話客人會比較不想買。</p>${S.coins<10?'<small>錢包裡的錢不夠修了……</small>':''}<button class="pri" ${S.coins<10?'disabled':''} onclick="fix(1)">修理（$10）</button><button onclick="fix(0)">先撐著</button>`)};
+function fix(y){if(y){S.coins-=10;S.l.fix+=10}else S.fridge=1;closeM()}
+function endDay(){S.open=false;const L=S.l;let sc=0,wa=0;for(const k in D){sc+=L.sold[k]*D[k].c;wa+=S.stock[k]*D[k].c}
+const profit=L.rev-L.buy-L.fix,it=Math.floor(S.dream*.05);S.dream+=it;learn('cost');if(wa)learn('waste');if(L.miss)learn('miss');if(it)learn('save');
+show(()=>`<h2>📒 第 ${S.day} 天的小帳本</h2><div class="row"><span>賣飲料收入</span><b>＋$${L.rev}</b></div><div class="row"><span>進貨花費</span><b>－$${L.buy}</b></div><small>其中賣出去的成本 $${sc}，壞掉的浪費 $${wa}</small>${L.fix?`<div class="row"><span>修冰箱</span><b>－$${L.fix}</b></div>`:''}<div class="row"><span>缺貨錯過的客人</span><b>${L.miss} 位</b></div><div class="row"><span>嫌貴沒買的客人</span><b>${L.rej} 位</b></div>${it?`<div class="row"><span>銀行利息</span><b>＋$${it}</b></div>`:''}<div class="row tot"><span>今天的利潤</span><b>${profit<0?'－':'＋'}$${Math.abs(profit)}</b></div><p>🐻 ${profit>=0?'今天有賺到喔！想想看，明天要多進一點，還是少進一點？':'今天有點虧，沒關係。看看是進貨太多、缺貨，還是定價太低？'}</p>${S.today.length?`<small>今天的學習手帳：${S.today.join('、')}</small>`:''}<button class="pri" onclick="nextDay()">${S.dream>=100?'看看成果':'明天見！'}</button>`)}
+function nextDay(){if(S.dream>=100){ending();return}S.day++;S.min=540;S.stock={tea:0,lemon:0};S.open=false;S.rg=0;S.ev=0;S.fridge=0;S.today=[];S.nc=1500;S.l={rev:0,buy:0,sold:{tea:0,lemon:0},miss:0,rej:0,fix:0};C=[];closeM()}
+function ending(){show(()=>`<h2>🎉 夢想基金存滿了！</h2><p>小熊店長花了 ${S.day} 天，把小小的夢想養大了。</p><small>學習手帳收集了 ${Object.keys(S.cards).length} 張：${Object.keys(S.cards).map(k=>K[k][0]).join('、')}</small><button class="pri" onclick="location.reload()">再玩一次</button>`)}
+const intro=()=>show(()=>'<h2>小熊鎮的小店長</h2><p>用 <b>方向鍵</b>（或 WASD）走路，站在店門口按 <b>空白鍵</b> 進去。按 <b>M</b> 可以看整個小鎮。</p><p>今天的任務：進貨、定價、開張，再把錢存進夢想基金，存到 100 枚就成功！</p><small>這裡沒有失敗的小店長，只有正在學習的你。</small><button class="pri" onclick="closeM()">開始經營</button>');
+// ---- input ----
+const KM={ArrowUp:'u',w:'u',ArrowDown:'d',s:'d',ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'};
+addEventListener('keydown',e=>{const k=e.key.length>1?e.key:e.key.toLowerCase();if(KM[k]){held[KM[k]]=1;e.preventDefault()}else if(k===' '||k==='Enter'){if(!cur)act();e.preventDefault()}else if(k==='m'&&!cur)tv=!tv});
+addEventListener('keyup',e=>{const k=e.key.length>1?e.key:e.key.toLowerCase();if(KM[k])held[KM[k]]=0});
+document.querySelectorAll('[data-d]').forEach(b=>{const d=b.dataset.d;b.onpointerdown=e=>{e.preventDefault();held[d]=1};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>held[d]=0});
+$('ib').onclick=()=>act();$('mb').onclick=()=>{if(!cur)tv=!tv};
+function act(){if(cur||P.t<1)return;const b=B.find(b=>b.dx==P.x&&b.dy==P.y);if(b)({shop:mShop,mkt:mMkt,bank:mBank,toy:mToy})[b.id]()}
+// ---- customers ----
+function decide(c){const k=c.reg?'tea':(Math.random()<.5?'tea':'lemon'),d=D[k],p=S.price[k],ref=d.c*2;
+if(S.stock[k]<1){S.l.miss++;c.b=c.e+' 沒貨了';return}
+let q=Math.min(1,Math.max(.05,(ref*1.6-p)/(ref*.9)));if(c.reg)q=1;if(S.fridge)q*=.7;
+if(Math.random()<q){const n=c.reg?Math.min(2,S.stock[k]):1,tip=c.reg?2:0;S.stock[k]-=n;S.coins+=n*p+tip;S.l.rev+=n*p+tip;S.l.sold[k]+=n;c.b=d.e+' ＋$'+(n*p+tip)+(c.reg?'（常客小費！）':'')}else{S.l.rej++;c.b='💸 太貴了'}}
+// ---- loop ----
+let last=0,hc=0;
+function update(dt){hc+=dt;if(hc>200){hc=0;hud()}
+if(cur)return;
+if(P.t<1){P.t+=dt/130;P.w+=dt/60;if(P.t>=1){P.x=P.tx;P.y=P.ty;P.t=1}}
+else for(const d of['u','d','l','r'])if(held[d]){P.dir=d;const nx=P.x+({l:-1,r:1}[d]||0),ny=P.y+({u:-1,d:1}[d]||0);if(nx>=0&&ny>=0&&nx<W&&ny<H&&!solid.has(sk(nx,ny))){P.tx=nx;P.ty=ny;P.t=0}break}
+const b=B.find(b=>b.dx==P.x&&b.dy==P.y);$('hint').textContent=(b&&P.t>=1)?'按空白鍵進入「'+b.n+'」':'方向鍵走路 · M 小鎮地圖';
+if(S.open){S.min+=dt*.0036;S.nc-=dt;
+if(S.nc<=0){S.nc=4000+Math.random()*3000;C.push({e:['🐱','🐶','🦊','🐼'][Math.random()*4|0],x:.5,s:0,t:0})}
+if(!S.rg&&S.min>=660){S.rg=1;C.push({e:'🐰',x:.5,s:0,t:0,reg:1})}
+if(S.day>1&&!S.ev&&S.min>=780){S.ev=1;mFridge();return}
+if(S.min>=1080){endDay();return}}
+C.forEach(c=>{if(c.s==0){c.x+=dt*.0024;if(c.x>=4.2){decide(c);c.s=1;c.t=1500}}else if(c.s==1){c.t-=dt;if(c.t<=0){c.s=2;c.b=''}}else c.x+=dt*.0024});C=C.filter(c=>c.x<29)}
+const ci=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+function bear(x,y,d,w){const sw=Math.sin(w)*3;g.fillStyle='rgba(90,70,50,.18)';g.beginPath();g.ellipse(x,y,12,5,0,0,7);g.fill();
+ci(x-5,y-2-sw,4,'#8b5e3b');ci(x+5,y-2+sw,4,'#8b5e3b');g.fillStyle='#6f8f7d';g.beginPath();g.ellipse(x,y-13,10,12,0,0,7);g.fill();
+ci(x-9,y-37,5,'#a8764a');ci(x+9,y-37,5,'#a8764a');ci(x,y-28,12,'#a8764a');
+if(d!='u'){const o=d=='l'?-3:d=='r'?3:0;g.fillStyle='#e8cfa8';g.beginPath();g.ellipse(x+o,y-24,6,4.5,0,0,7);g.fill();ci(x+o-4,y-30,1.6,'#4a3322');ci(x+o+4,y-30,1.6,'#4a3322');ci(x+o,y-25,1.8,'#4a3322')}}
+function draw(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,VW,VH);
+const px=(P.x+(P.tx-P.x)*P.t+.5)*T,py=(P.y+(P.ty-P.y)*P.t+1)*T-4;let s=1,ox,oy;
+if(tv){s=Math.min(VW/M.width,VH/M.height);ox=(VW-M.width*s)/2;oy=(VH-M.height*s)/2}else{ox=-Math.min(Math.max(px-VW/2,0),M.width-VW);oy=-Math.min(Math.max(py-VH/2,0),M.height-VH)}
+g.setTransform(s,0,0,s,ox,oy);g.drawImage(M,0,0);g.textAlign='center';
+C.forEach(c=>{const x=c.x*T,y=6*T+30;g.font='28px serif';g.fillText(c.e,x,y);if(c.b&&c.s==1){g.font='13px "Noto Sans TC",sans-serif';const w=g.measureText(c.b).width+16;g.fillStyle='#fffdf8';g.strokeStyle='#b49a78';g.beginPath();g.roundRect(x-w/2,y-58,w,24,12);g.fill();g.stroke();g.fillStyle='#5a4636';g.fillText(c.b,x,y-42)}});
+bear(px,py,P.dir,P.w);
+if(tv){g.strokeStyle='#b5685a';g.lineWidth=4;g.beginPath();g.arc(px,py-20,26+Math.sin(performance.now()/200)*4,0,7);g.stroke()}
+g.setTransform(1,0,0,1,0,0);const a=Math.max(0,(S.min-960)/120)*.2;if(a>0){g.fillStyle='rgba(224,150,80,'+a+')';g.fillRect(0,0,VW,VH)}}
+function frame(t){const dt=Math.min(50,t-last);last=t;update(dt);draw();requestAnimationFrame(frame)}
+hud();intro();requestAnimationFrame(frame);
+</script></body></html>
